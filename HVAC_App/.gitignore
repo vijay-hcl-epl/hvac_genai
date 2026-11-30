@@ -1,0 +1,14 @@
+# Firmware build outputs
+build/
+Debug/
+Release/
+
+# Compiler-generated files
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.hex
+*.bin
+*.map

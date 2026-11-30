@@ -1,0 +1,50 @@
+name: STM32 Firmware Build
+
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'HVAC_App/**'
+
+  workflow_dispatch:
+
+jobs:
+  firmware-build:
+    name: Build STM32F407 Firmware
+    runs-on: ubuntu-latest
+
+    # Do not run automatically for the BSP-only main branch.
+    if: github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ARM GNU Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            gcc-arm-none-eabi \
+            binutils-arm-none-eabi \
+            libnewlib-arm-none-eabi \
+            make
+
+      - name: Display toolchain version
+        run: arm-none-eabi-gcc --version
+
+      - name: Build STM32 firmware
+        working-directory: HVAC_App
+        run: make clean && make -j$(nproc)
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: STM32F407-Firmware
+          path: |
+            HVAC_App/build/*.elf
+            HVAC_App/build/*.hex
+            HVAC_App/build/*.bin
+            HVAC_App/build/*.map
+          if-no-files-found: error
+          retention-days: 30
